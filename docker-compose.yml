@@ -1,0 +1,44 @@
+# MLflow + PostgreSQL Metadata Compatibility Test
+
+name: mlflow_metadata_test
+
+services:
+  postgres:
+    image: postgres:${POSTGRES_VERSION:-16}
+    container_name: pg_test
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_PASSWORD: mlflow
+      POSTGRES_DB: mlflow
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "mlflow"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:${MLFLOW_VERSION:-v2.20.2}
+    container_name: mlflow_test
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MLFLOW_TRACKING_URI: http://0.0.0.0:5000
+      MLFLOW_ALLOWED_HOSTS: ${MLFLOW_ALLOWED_HOSTS:-*}
+      MLFLOW_SERVER_ALLOWED_HOSTS: ${MLFLOW_SERVER_ALLOWED_HOSTS:-*}
+    ports:
+      - "5001:5000"
+    command: >
+      /bin/sh -c "pip install psycopg2-binary --quiet &&
+      mlflow server 
+      --backend-store-uri postgresql://mlflow:mlflow@postgres:5432/mlflow 
+      --host 0.0.0.0 
+      --port 5000"
+
+  metadata_pusher:
+    image: ghcr.io/mlflow/mlflow:${MLFLOW_VERSION:-v2.20.2}
+    depends_on:
+      - mlflow
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    command: ["/bin/sh", "-c", "sleep 10 && python -c \"import mlflow; mlflow.set_tracking_uri('http://mlflow:5000'); mlflow.set_experiment('postgres_verify'); mlflow.start_run(); mlflow.log_param('verified_param', 'success'); mlflow.log_metric('verified_metric', 100.0); mlflow.end_run(); print('SUCCESS')\""]

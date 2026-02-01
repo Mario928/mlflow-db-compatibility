@@ -1,0 +1,15 @@
+*.pyc
+__pycache__/
+*.log
+.DS_Store
+*.ipynb_checkpoints
+test_logs/
+compatibility_results.md
+results_s3_test.md
+docker-compose-s3.yml
+*.py
+hello.txt
+test_upload.txt
+mlflow_compatibility_test.ipynb
+test_s3_save.ipynb
+docker-compose.override.yml
