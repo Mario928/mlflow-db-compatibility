@@ -13,10 +13,10 @@ For each MLflow + Postgres version combination, the test verifies three critical
    - Verifies Alembic migrations run successfully
    - Confirms all required tables are created in Postgres
 
-3. **Metadata Log**: Can a Python client connect and write data?
+3. **Metadata Log**: Are metadata (params/metrics) actually stored in Postgres?
    - Spawns a container that logs parameters and metrics via MLflow API
    - This is the actual connection test - proves end-to-end functionality
-   - Queries Postgres directly to verify data was persisted
+   - Queries Postgres directly to verify data was persisted in the database
 
 If all three checks pass, the combination is fully compatible.
 
