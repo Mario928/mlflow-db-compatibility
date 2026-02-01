@@ -4,10 +4,21 @@ Quick test suite to verify MLflow works with different PostgreSQL versions.
 
 ## What This Tests
 
-- Server startup
-- Database table creation (Alembic migrations)
-- Metadata logging (params/metrics via Python client)
-- Data persistence (verifies entries in Postgres)
+For each MLflow + Postgres version combination, the test verifies three critical aspects:
+
+1. **Server Boot**: Does the MLflow tracking server start successfully?
+   - Checks for "Listening at..." or "Application startup complete" in logs
+
+2. **DB Setup (Tables)**: Does MLflow create its database schema?
+   - Verifies Alembic migrations run successfully
+   - Confirms all required tables are created in Postgres
+
+3. **Metadata Log**: Can a Python client connect and write data?
+   - Spawns a container that logs parameters and metrics via MLflow API
+   - This is the actual connection test - proves end-to-end functionality
+   - Queries Postgres directly to verify data was persisted
+
+If all three checks pass, the combination is fully compatible.
 
 ## Versions Tested
 
