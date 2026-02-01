@@ -13,10 +13,10 @@ For each MLflow + Postgres version combination, the test verifies three critical
    - Verifies Alembic migrations run successfully
    - Confirms all required tables are created in Postgres
 
-3. **Metadata Log**: Are metadata (params/metrics) actually stored in Postgres?
-   - Spawns a container that logs parameters and metrics via MLflow API
-   - This is the actual connection test - proves end-to-end functionality
-   - Queries Postgres directly to verify data was persisted in the database
+3. **Metadata Log**: Does MLflow correctly store metadata in Postgres?
+   - Spawns a container that pushes parameters and metrics via MLflow API
+   - MLflow writes this data to the Postgres backend
+   - Queries Postgres directly to verify the data was actually persisted
 
 If all three checks pass, the combination is fully compatible.
 
